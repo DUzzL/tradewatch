@@ -11,7 +11,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,7 +20,7 @@ public final class TradeWatchClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
         TradeWatchConfigManager.load();
         KeyMapping.Category category = KeyMapping.Category.register(net.minecraft.resources.Identifier.fromNamespaceAndPath("tradewatch", "general"));
-        openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.tradewatch.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, category));
+        openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.tradewatch.open", InputConstants.Type.KEYBOARD, InputConstants.KEY_G, category));
         ClientTickEvents.END_CLIENT_TICK.register(client -> { while (openKey.consumeClick()) Minecraft.getInstance().setScreenAndShow(new TradeWatchScreen(client.gui.screen())); TradeWatchConfigManager.validateRuntimeEntries(); MerchantScreenState.tick(client); });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> TradeWatchCommand.register(dispatcher));
     }

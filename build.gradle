@@ -24,7 +24,7 @@ dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	compileOnly "com.terraformersmc:modmenu:20.0.1"
+	compileOnly "com.terraformersmc:modmenu:21.0.0-beta.1"
 }
 
 def modVersion = project.mod_version
@@ -39,4 +39,13 @@ java { withSourcesJar(); sourceCompatibility = JavaVersion.VERSION_25; targetCom
 
 jar {
 	from('LICENSE')
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "tradewatch-tests"
+        enableGameTests = false
+        enableClientGameTests = true
+    }
 }
