@@ -54,15 +54,17 @@ public class TradeWatchClientTest implements FabricClientGameTest {
                 if (matches.size() != 1 || matches.getFirst().emeraldPrice() != 15 || matches.getFirst().offerIndex() != 1)
                     throw new AssertionError("Discounted book trade was not matched correctly");
                 var menu = new MerchantMenu(1, client.player.getInventory());
+                var merchantScreen = new MerchantScreen(menu, client.player.getInventory(), Component.literal("Librarian"));
+                client.setScreenAndShow(merchantScreen);
+                // Offers arrive after the screen is open, which is what builds the trade buttons in 26.4.
                 menu.setOffers(offers);
-                client.setScreenAndShow(new MerchantScreen(menu, client.player.getInventory(), Component.literal("Librarian")));
                 MerchantScreenState.tick(client);
                 if (!MerchantScreenState.isMatch(1) || MerchantScreenState.isMatch(0))
                     throw new AssertionError("Incorrect merchant highlighting");
             });
             context.waitForScreen(MerchantScreen.class);
             context.waitTicks(2);
-            context.takeScreenshot("tradewatch-26.3-merchant");
+            context.takeScreenshot("tradewatch-26.4-merchant");
             context.runOnClient(client -> {
                 TradeWatchConfigManager.removeEnchantment("minecraft:efficiency");
                 if (!TradeMatcher.findMatches(((MerchantScreen) client.gui.screen()).getMenu().getOffers()).isEmpty())
