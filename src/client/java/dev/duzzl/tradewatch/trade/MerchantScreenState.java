@@ -22,12 +22,13 @@ public final class MerchantScreenState {
     private static int offerSignature;
     private static final List<TradeMatch> matches = new ArrayList<>();
     private static final Set<Integer> matchingOfferIndices = new HashSet<>();
+    private static final Set<MerchantOffer> matchingOffers = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
     private static String summaryText = "";
     private static String stopText = "";
     private MerchantScreenState() { }
     public static void tick(Minecraft client) {
         if (!(client.gui.screen() instanceof MerchantScreen screen)) { reset(); return; }
-        if (screen != activeScreen) { activeScreen = screen; matches.clear(); matchingOfferIndices.clear(); notified = false; offerSignature = Integer.MIN_VALUE; }
+        if (screen != activeScreen) { activeScreen = screen; matches.clear(); matchingOfferIndices.clear(); matchingOffers.clear(); notified = false; offerSignature = Integer.MIN_VALUE; }
         if (screen.getMenu().getOffers().isEmpty()) return;
         int currentSignature = signature(screen);
         if (currentSignature == offerSignature) return;
@@ -38,6 +39,8 @@ public final class MerchantScreenState {
         if (!notified && !matches.isEmpty()) { notified = true; if (client.player != null) client.player.playSound(SoundEvents.NOTE_BLOCK_PLING.value(), 0.65f, 1.25f); }
     }
     public static boolean isMatch(int index) { return matchingOfferIndices.contains(index); }
+    /** Offers are compared by identity because the screen builds one button per offer instance. */
+    public static boolean isMatchingOffer(MerchantOffer offer) { return matchingOffers.contains(offer); }
     public static void extractOverlay(GuiGraphicsExtractor graphics, int width, int height) {
         if (matches.isEmpty()) return;
         int x = panelX(width), y = panelY(height);
@@ -65,7 +68,11 @@ public final class MerchantScreenState {
     }
     private static void rebuildDisplayCache() {
         matchingOfferIndices.clear();
-        for (TradeMatch match : matches) matchingOfferIndices.add(match.offerIndex());
+        matchingOffers.clear();
+        for (TradeMatch match : matches) {
+            matchingOfferIndices.add(match.offerIndex());
+            if (activeScreen != null && match.offerIndex() < activeScreen.getMenu().getOffers().size()) matchingOffers.add(activeScreen.getMenu().getOffers().get(match.offerIndex()));
+        }
         if (matches.isEmpty()) { summaryText = ""; stopText = ""; return; }
         TradeMatch first = matches.getFirst();
         summaryText = matches.size() == 1 ? first.enchantment().description().getString() + " " + RomanNumerals.of(first.level()) + " · " + first.emeraldPrice() : matches.size() + " matching trades";
@@ -75,6 +82,7 @@ public final class MerchantScreenState {
         activeScreen = null;
         matches.clear();
         matchingOfferIndices.clear();
+        matchingOffers.clear();
         summaryText = "";
         stopText = "";
         notified = false;

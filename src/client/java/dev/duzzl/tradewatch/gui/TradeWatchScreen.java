@@ -45,7 +45,7 @@ public final class TradeWatchScreen extends Screen {
     private void updateRows() {
         refresh(); setScroll(scroll);
         for (int row = 0; row < rows.size(); row++) {
-            int index = scroll + row; Button button = rows.get(row); boolean visible = index < filtered.size(); button.visible = visible; button.active = visible;
+            int index = scroll + row; Button button = rows.get(row); boolean visible = index < filtered.size(); button.setVisible(visible); button.active = visible;
             if (visible) { Enchantment enchantment = filtered.get(index); String id = EnchantmentRegistry.get().orElseThrow().getKey(enchantment).toString(); String watched = TradeWatchConfigManager.get().watchedEnchantments.containsKey(id) ? "  [watched]" : ""; button.setMessage(Component.literal(enchantment.description().getString() + watched + "  ▼")); }
         }
     }
@@ -59,11 +59,11 @@ public final class TradeWatchScreen extends Screen {
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) { if (mouseX >= width / 2 - 150 && mouseX <= width / 2 + 150 && mouseY >= LIST_TOP && mouseY <= listBottom()) { setScroll(scroll - (int) Math.signum(verticalAmount)); updateRows(); return true; } return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount); }
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) { int barX = width / 2 + 140; if (event.x() >= barX && event.x() <= barX + 10 && event.y() >= LIST_TOP && event.y() <= listBottom() && maxScroll() > 0) { double ratio = (event.y() - LIST_TOP - thumbHeight() / 2.0) / Math.max(1, listBottom() - LIST_TOP - thumbHeight()); setScroll((int) Math.round(ratio * maxScroll())); updateRows(); return true; } return super.mouseClicked(event, doubleClick); }
     @Override public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) { int barX = width / 2 + 140; if (event.x() >= barX && event.x() <= barX + 10 && event.y() >= LIST_TOP && event.y() <= listBottom() && maxScroll() > 0) { double ratio = (event.y() - LIST_TOP - thumbHeight() / 2.0) / Math.max(1, listBottom() - LIST_TOP - thumbHeight()); setScroll((int) Math.round(ratio * maxScroll())); updateRows(); return true; } return super.mouseDragged(event, dragX, dragY); }
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics) {
         extractMenuBackground(graphics); graphics.centeredText(font, title, width / 2, 8, 0xFFFFFFFF);
         if (EnchantmentRegistry.get().isEmpty()) graphics.centeredText(font, "Join a world or server to load the enchantment registry.", width / 2, LIST_TOP + 8, 0xFFAAAAAA);
         int barX = width / 2 + 140; graphics.fill(barX, LIST_TOP, barX + 10, listBottom(), 0xFF303030); graphics.fill(barX, thumbY(), barX + 10, thumbY() + thumbHeight(), 0xFFB0B0B0);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
     @Override public void onClose() { TradeWatchConfigManager.save(); minecraft.setScreenAndShow(parent); }
 }

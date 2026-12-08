@@ -22,7 +22,7 @@ public final class EnchantmentConfigScreen extends Screen {
         }
         addRenderableWidget(Button.builder(Component.literal("Back"), button -> onClose()).bounds(width / 2 - 50, height - 28, 100, 20).build());
     }
-    @Override public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) { extractMenuBackground(graphics); graphics.centeredText(font, title, width / 2, 8, 0xFFFFFFFF); int left = width / 2 - 150; for (int level = 1; level <= enchantment.getMaxLevel(); level++) graphics.centeredText(font, RomanNumerals.of(level), left + 13, 44 + (level - 1) * 25, 0xFFFFFFFF); super.extractRenderState(graphics, mouseX, mouseY, partialTick); }
+    @Override public void extractRenderState(GuiGraphicsExtractor graphics) { extractMenuBackground(graphics); graphics.centeredText(font, title, width / 2, 8, 0xFFFFFFFF); int left = width / 2 - 150; for (int level = 1; level <= enchantment.getMaxLevel(); level++) graphics.centeredText(font, RomanNumerals.of(level), left + 13, 44 + (level - 1) * 25, 0xFFFFFFFF); super.extractRenderState(graphics); }
     @Override public void onClose() { TradeWatchConfigManager.save(); minecraft.setScreenAndShow(parent); }
     private final class PriceSlider extends AbstractSliderButton {
         private final int level;
